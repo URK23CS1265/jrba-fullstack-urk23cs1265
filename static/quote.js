@@ -4,7 +4,7 @@
 function todayISO(now) {
   // Today's date in India as YYYY-MM-DD - the default value of the date box
   now = now || new Date();
-  return now.toISOString().slice(0, 10);
+  return now.toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" });
 }
 
 function slotLabel(hour) {

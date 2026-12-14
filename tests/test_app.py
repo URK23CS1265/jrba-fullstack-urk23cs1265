@@ -25,3 +25,10 @@ def test_health(client):
 
 def test_quote_weekday_morning():
     assert pricing.quote(400, "2026-12-14", 7, 1)["total"] == 472
+
+
+# ---- my own tests below ----
+# AI-assisted (Claude), checked by me: all tests below
+def test_6pm_is_peak():
+    assert pricing.hourly_rate(400, "2026-12-14", 17) == 400
+    assert pricing.hourly_rate(400, "2026-12-14", 18) == 500

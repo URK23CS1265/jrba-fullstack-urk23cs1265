@@ -113,3 +113,12 @@ def test_production_refuses_the_default_secret():
     env = {**os.environ, "APP_ENV": "production", "SECRET_KEY": "dev-only-secret"}
     result = subprocess.run([sys.executable, "-c", "import app"], env=env, capture_output=True, text=True)
     assert result.returncode != 0 and "SECRET_KEY must be set in production" in result.stderr
+
+
+def test_oversized_ids_are_not_crashes(client):
+    login(client, "arun@example.com", "Arun@2026")
+    huge = 10**30
+    assert client.get(f"/api/courts/{huge}").status_code == 404
+    assert client.post(f"/api/bookings/{huge}/cancel").status_code == 404
+    body = {"court_id": huge, "date": "2026-12-20", "start_hour": 10, "hours": 1}
+    assert client.post("/api/bookings", json=body).status_code == 400

@@ -4,10 +4,11 @@ import re
 import sqlite3
 from contextlib import closing
 from datetime import date
-from functools import wraps
+from functools import partial, wraps
 
 from flask import Flask, g, jsonify, request, session
 from werkzeug.exceptions import HTTPException
+from werkzeug.routing import IntegerConverter
 from werkzeug.security import check_password_hash, generate_password_hash
 
 import pricing
@@ -31,6 +32,8 @@ if APP_ENV == "production" and SECRET_KEY in ("", "dev-only-secret"):
 
 app = Flask(__name__)
 app.json.sort_keys = False
+MAX_ID = 2**31 - 1  # larger numbers overflow sqlite3 and would become a 500
+app.url_map.converters["int"] = partial(IntegerConverter, max=MAX_ID)
 app.config.update(
     SECRET_KEY=SECRET_KEY,
     SESSION_COOKIE_SECURE=APP_ENV == "production",
@@ -252,7 +255,7 @@ def me():
 def slot_errors(court_id, play_date, start_hour, hours):
     """Validation shared by bookings and quotes: one entry per wrong field."""
     details = {}
-    if type(court_id) is not int:  # type(), because True is an int in Python
+    if type(court_id) is not int or not 0 < court_id <= MAX_ID:  # type(): True is an int in Python
         details["court_id"] = "Must be a number"
     if not is_date(play_date):
         details["date"] = "Must be a real date as YYYY-MM-DD"

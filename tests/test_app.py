@@ -37,3 +37,8 @@ def test_6pm_is_peak():
 def test_9pm_slot_can_be_booked():
     assert pricing.check_slot(21, 1) is None
     assert pricing.check_slot(20, 3) == "Arena closes at 22:00"
+
+
+def test_gst_rounds_half_up():
+    assert pricing.quote(300, "2026-12-14", 19, 1)["gst"] == 68   # 67.5
+    assert pricing.quote(25, "2026-12-14", 7, 1)["gst"] == 5      # 4.5, where round() gives 4

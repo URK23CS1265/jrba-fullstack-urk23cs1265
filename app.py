@@ -343,6 +343,28 @@ def admin_bookings():
     return jsonify(count=len(rows), bookings=rows)
 
 
+def as_int(text):
+    """A query-string number, or None if it is not plain digits."""
+    return int(text) if text and re.fullmatch(r"[0-9]{1,4}", text) else None
+
+
+# AI-assisted (Claude), checked by me
+@app.get("/api/quote")
+def get_quote():
+    court_id, start_hour, hours = (as_int(request.args.get(k))
+                                   for k in ("court_id", "start_hour", "hours"))
+    play_date = request.args.get("date")
+    details = slot_errors(court_id, play_date, start_hour, hours)
+    if details:
+        return invalid(details)
+    with closing(get_db()) as con:
+        court = find_court(con, court_id)
+    if not court:
+        return error("Court not found", 404)
+    price = pricing.quote(court["price_per_hour"], play_date, start_hour, hours)
+    return jsonify(court_id=court_id, date=play_date, start_hour=start_hour, hours=hours, **price)
+
+
 @app.errorhandler(404)
 def not_found(_):
     return error("Not found", 404)

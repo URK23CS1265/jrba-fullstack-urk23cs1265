@@ -32,3 +32,8 @@ def test_quote_weekday_morning():
 def test_6pm_is_peak():
     assert pricing.hourly_rate(400, "2026-12-14", 17) == 400
     assert pricing.hourly_rate(400, "2026-12-14", 18) == 500
+
+
+def test_9pm_slot_can_be_booked():
+    assert pricing.check_slot(21, 1) is None
+    assert pricing.check_slot(20, 3) == "Arena closes at 22:00"

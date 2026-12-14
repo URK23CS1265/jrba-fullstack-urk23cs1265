@@ -13,7 +13,8 @@ from werkzeug.security import check_password_hash, generate_password_hash
 import pricing
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-APP_ENV = "development"
+APP_ENV = os.environ.get("APP_ENV", "development")
+SECRET_KEY = os.environ.get("SECRET_KEY", "dev-only-secret")
 DATABASE_PATH = os.environ.get("DATABASE_PATH", "arena.db")
 
 # test accounts from the assignment brief
@@ -24,10 +25,15 @@ SEED_PASSWORDS = {
     "farhan@example.com": "Farhan@2026",
 }
 
+# fail at start-up (also under gunicorn) rather than run live with a public secret
+if APP_ENV == "production" and SECRET_KEY in ("", "dev-only-secret"):
+    raise RuntimeError("SECRET_KEY must be set in production")
+
 app = Flask(__name__)
 app.json.sort_keys = False
 app.config.update(
-    SECRET_KEY="dev-only-secret",
+    SECRET_KEY=SECRET_KEY,
+    SESSION_COOKIE_SECURE=APP_ENV == "production",
     SESSION_COOKIE_HTTPONLY=True,
     SESSION_COOKIE_SAMESITE="Lax",
 )

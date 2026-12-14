@@ -85,6 +85,11 @@ def find_court(con, court_id):
     return dict(row) if row else None
 
 
+@app.get("/")
+def home():
+    return app.send_static_file("index.html")
+
+
 @app.get("/api/health")
 def health():
     return jsonify(status="ok", env=APP_ENV)

@@ -6,3 +6,10 @@ const q = require("../static/quote.js");
 test("slotLabel shows 12 PM for noon", () => {
   assert.strictEqual(q.slotLabel(12), "12 PM");
 });
+
+// ---- my own tests below ----
+// AI-assisted (Claude), checked by me: all tests below
+test("buildQuoteUrl uses the contract's parameter names", () => {
+  assert.strictEqual(q.buildQuoteUrl(1, "2026-12-12", 18, 2),
+    "/api/quote?court_id=1&date=2026-12-12&start_hour=18&hours=2");
+});
